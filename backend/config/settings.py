@@ -5,7 +5,7 @@ import ssl
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR.parent / ".env", override=True)
+load_dotenv(BASE_DIR.parent / ".env", override=False)
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "unsafe-local-development-key")
 DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
@@ -19,6 +19,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -39,13 +40,18 @@ TEMPLATES = [{
 }]
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
+MYSQL_HOST = os.getenv("MYSQL_HOST")
 
+if not MYSQL_HOST:
+    raise ValueError("MYSQL_HOST is missing or empty")
 DATABASES = {"default": {
     "ENGINE": "django.db.backends.mysql",
     "NAME": os.getenv("MYSQL_DATABASE"),
     "USER": os.getenv("MYSQL_USER"),
     "PASSWORD": os.getenv("MYSQL_ROOT_PASSWORD"),
-    "HOST": os.getenv("MYSQL_HOST"),
+    # "HOST": os.getenv("MYSQL_HOST"),
+    "HOST": MYSQL_HOST,
+    
     "PORT": os.getenv("MYSQL_PORT", "3306"),
     # "NAME": "grammar_correction_app_mysql",
     # "USER": "giogio",
@@ -103,3 +109,12 @@ SIMPLE_JWT = {
 }
 MAX_TEXT_LENGTH = int(os.getenv("MAX_TEXT_LENGTH", "50000"))
 CORS_ALLOW_CREDENTIALS = True
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}

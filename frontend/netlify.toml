@@ -1,0 +1,5 @@
+# The site's base directory is "frontend", so paths here are relative to it.
+# Next.js output lives in ".next"; Netlify's Next.js adapter handles the rest.
+[build]
+  command = "npm run build"
+  publish = ".next"

@@ -90,15 +90,11 @@ if configured_frontend_origins:
     ]
 else:
     CORS_ALLOWED_ORIGINS = [
-        os.getenv("FRONTEND_ORIGIN", "http://localhost:3000"),
+        "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://192.168.1.12:3000",
     ]
-# CORS_ALLOWED_ORIGINS = [
-#     origin.strip()
-#     for origin in configured_frontend_origins.split(",")
-#     if origin.strip()
-# ]
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("rest_framework_simplejwt.authentication.JWTAuthentication",),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.AllowAny",),
